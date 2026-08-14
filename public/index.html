@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0e4429" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Floopaloo" />
+  <title>Floopaloo</title>
+  <link rel="stylesheet" href="style.css?v=4" />
+</head>
+<body data-tavolo="verde">
+  <!-- Schermata iniziale -->
+  <div id="screen-home" class="screen active">
+    <div class="home-box">
+      <h1 class="logo">Floopaloo</h1>
+      <p class="tagline">Il gioco di carte napoletane: chi fa più punti perde una vita.</p>
+      <p id="loading-note" class="hint">Caricamento del gioco...</p>
+      <input id="input-name" type="text" maxlength="20" placeholder="Il tuo nome" />
+      <p id="join-hint" class="join-hint hidden"></p>
+      <button id="btn-create" class="btn primary" disabled>Crea una stanza con gli amici</button>
+      <div class="join-row">
+        <input id="input-code" type="text" maxlength="4" placeholder="CODICE" />
+        <button id="btn-join" class="btn" disabled>Entra</button>
+      </div>
+
+      <div class="divider"><span>oppure gioca subito</span></div>
+      <button id="btn-solo" class="btn primary" disabled>Gioca contro i bot</button>
+
+      <p id="home-error" class="error"></p>
+      <details class="rules">
+        <summary>Regole del gioco</summary>
+        <ul>
+          <li>Ogni giocatore riceve 3 carte coperte che non può guardare.</li>
+          <li>Al tuo turno peschi una carta: puoi tenerla al posto di una delle tue oppure scartarla.</li>
+          <li>A fine mano chi ha il punteggio più alto perde una vita. A zero vite si è fuori.</li>
+          <li>Vince l'ultimo rimasto in gioco.</li>
+          <li>Il Fante (8) ti fa guardare una delle tue carte. Se scopri un altro 8, entrambi vengono scartati.</li>
+          <li>Il Cavallo (9), se scartato, ti fa scambiare alla cieca una tua carta con quella di un altro giocatore.</li>
+          <li>Il Re (10) vale 0 punti.</li>
+          <li>Quando pensi di avere il punteggio più basso chiama Floopaloo al posto di pescare: gli altri hanno un ultimo turno, poi si rivelano le carte.</li>
+        </ul>
+      </details>
+    </div>
+  </div>
+
+  <!-- Impostazioni prima della partita coi bot -->
+  <div id="screen-setup" class="screen">
+    <div class="home-box">
+      <h1 class="logo small">Impostazioni</h1>
+
+      <div class="setting">
+        <div class="setting-label">Quanti bot al tavolo</div>
+        <div class="stepper">
+          <button id="bots-minus" class="btn round">−</button>
+          <div class="stepper-value"><strong id="bots-count">3</strong><span>bot</span></div>
+          <button id="bots-plus" class="btn round">+</button>
+        </div>
+      </div>
+
+      <div class="setting">
+        <div class="setting-label">Vite a testa</div>
+        <div class="stepper">
+          <button id="vite-minus" class="btn round">−</button>
+          <div class="stepper-value"><strong id="vite-count">3</strong><span>vite</span></div>
+          <button id="vite-plus" class="btn round">+</button>
+        </div>
+        <p class="setting-note">Ogni mano chi fa più punti perde una vita. Vince l'ultimo rimasto.</p>
+      </div>
+
+      <div class="setting">
+        <div class="setting-label">Il tavolo</div>
+        <div id="scelta-tavolo" class="tavoli"></div>
+      </div>
+
+      <button id="btn-setup-start" class="btn primary">Inizia la partita</button>
+      <button id="btn-setup-back" class="btn ghost">Torna indietro</button>
+      <p id="setup-error" class="error"></p>
+    </div>
+  </div>
+
+  <!-- Lobby -->
+  <div id="screen-lobby" class="screen">
+    <div class="home-box">
+      <h1 class="logo small">Floopaloo</h1>
+      <p>Codice stanza</p>
+      <div id="lobby-code" class="room-code"></div>
+      <p class="hint">Manda il codice agli amici, oppure il link qui sotto.</p>
+      <div class="invite-row">
+        <input id="invite-link" type="text" readonly />
+        <button id="btn-copy" class="btn">Copia</button>
+      </div>
+
+      <ul id="lobby-players" class="player-list"></ul>
+
+      <div id="lobby-host" class="hidden">
+        <div class="bot-controls">
+          <button id="btn-remove-bot" class="btn round">−</button>
+          <span class="bot-label">bot al tavolo: <strong id="bot-count">0</strong></span>
+          <button id="btn-add-bot" class="btn round">+</button>
+        </div>
+
+        <div class="setting">
+          <div class="setting-label">Vite a testa</div>
+          <div class="stepper">
+            <button id="lobby-vite-minus" class="btn round">−</button>
+            <div class="stepper-value"><strong id="lobby-vite-count">3</strong><span>vite</span></div>
+            <button id="lobby-vite-plus" class="btn round">+</button>
+          </div>
+        </div>
+
+        <div class="setting">
+          <div class="setting-label">Il tavolo</div>
+          <div id="lobby-tavolo" class="tavoli"></div>
+        </div>
+      </div>
+
+      <button id="btn-start" class="btn primary hidden">Inizia la partita</button>
+      <p id="lobby-wait" class="hint hidden">In attesa che l'host inizi la partita...</p>
+      <button id="btn-leave" class="btn ghost">Esci dalla stanza</button>
+    </div>
+  </div>
+
+  <!-- Partita -->
+  <div id="screen-game" class="screen">
+    <div class="table">
+      <div class="felt"><span class="felt-logo">Floopaloo</span></div>
+      <div class="fiches"><i></i><i></i><i></i></div>
+
+      <div id="opponents" class="opponents"></div>
+
+      <div class="center-row">
+        <div class="pile-wrap">
+          <div id="deck" class="card is-back deck">
+            <div class="card-inner">
+              <div class="face front"></div>
+              <div class="face back"><img src="cards/back.jpg" alt="mazzo" /></div>
+            </div>
+            <div class="deck-badge"><span id="deck-count"></span></div>
+          </div>
+          <div class="pile-label">Mazzo</div>
+        </div>
+        <div class="pile-wrap">
+          <div id="discard-slot" class="slot-box"></div>
+          <div class="pile-label">Scarti</div>
+        </div>
+      </div>
+
+      <div id="announce" class="announce"></div>
+
+      <div class="stage-row">
+        <div class="drawn-stage">
+          <div id="drawn-slot" class="slot-box big"></div>
+          <div class="pile-label" id="drawn-label"></div>
+        </div>
+        <div class="actions" id="actions"></div>
+      </div>
+
+      <div class="my-area">
+        <div class="my-label" id="my-label">Le tue carte</div>
+        <div id="my-cards" class="hand"></div>
+      </div>
+    </div>
+
+    <div id="log-panel" class="log-panel">
+      <div class="log-title">Cronaca</div>
+      <div id="log"></div>
+    </div>
+  </div>
+
+  <!-- Fine mano -->
+  <div id="screen-handend" class="screen">
+    <div class="home-box wide">
+      <h1 class="logo small" id="handend-title">Fine della mano</h1>
+      <div id="handend-sub" class="winner"></div>
+      <div id="handend-results" class="results"></div>
+      <button id="btn-next-hand" class="btn primary hidden">Mano successiva</button>
+      <p id="handend-wait" class="hint hidden">In attesa che l'host cominci la mano successiva...</p>
+      <button id="btn-handend-lobby" class="btn ghost hidden">Chiudi la partita</button>
+    </div>
+  </div>
+
+  <!-- Fine partita -->
+  <div id="screen-end" class="screen">
+    <div class="home-box wide">
+      <h1 class="logo small">Fine della partita!</h1>
+      <div id="winner-banner" class="winner"></div>
+      <div id="results" class="results"></div>
+      <button id="btn-rematch" class="btn primary hidden">Nuova partita, stessi giocatori</button>
+      <button id="btn-lobby" class="btn hidden">Torna alla lobby</button>
+      <p id="end-wait" class="hint hidden">In attesa che l'host avvii una nuova partita...</p>
+      <button id="btn-leave-end" class="btn ghost">Esci dalla stanza</button>
+    </div>
+  </div>
+
+  <div id="fly-layer"></div>
+  <div id="toast" class="toast hidden"></div>
+  <div id="conn-banner" class="conn-banner hidden"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="client.js?v=4"></script>
+</body>
+</html>
